@@ -1,37 +1,56 @@
-import { h, area, animate, pct, calm } from '../util.js'; import { loadSample, live, optOf, SAMPLES } from '../store.js';
-import { HillScene, webgl } from '../scene.js'; import { timeline } from '../timeline.js'; import { cutStrength } from '../../core/roots.js'; import { mapView } from '../map.js';
-export const title = 'See what holds your hill up';
-
+import { h, area, pct, calm, animate } from '../util.js'; import { loadSample, live, optOf, allHills, SAMPLES } from '../store.js';
+import { HillScene, webgl } from '../scene.js'; import { decay, cutStrength } from '../../core/roots.js'; import { mapView } from '../parkmap.js'; import { skyView } from '../sky.js'; import { PALETTES, mixPalette } from '../palettes.js'; import { nextStep } from '../../core/seasons.js'; import { icon } from '../post.js';
+export const title = 'A field guide to your own hillside';
 export function heroCut(hill) { const n = hill.n, m = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = Math.atan2(y - 110, x - 42), r = 44 + 5 * Math.sin(a * 3 + 1) + 4 * Math.sin(a * 5); if (Math.hypot(x - 42, y - 110) < r) m[y * n + x] = 1; } return m; }
 
+const NAMES = ['Start', 'Spring', 'Summer', 'Autumn', 'Winter'], PAL = ['spring', 'spring', 'summer', 'autumn', 'winter'].map(s => PALETTES[s]);
+const wide = [{ dist: 1.3, lift: .2, turn: .2, aim: -.05, shift: [-.05, -.17] }, { dist: 1.12, lift: .27, turn: .42, aim: .1, shift: [-.05, -.14] }, { dist: 1.02, lift: .33, turn: .12, aim: .12, shift: [.05, -.12] }, { dist: .94, lift: .36, turn: -.02, aim: .1, shift: [.07, -.1] }, { dist: .98, lift: .4, turn: .1, aim: .1, shift: [.05, -.1] }];
+const tall = [{ dist: 1.7, lift: .22, turn: .2, aim: -.2, shift: [0, .04] }, { dist: 1.5, lift: .3, turn: .4, aim: -.1, shift: [0, .06] }, { dist: 1.4, lift: .34, turn: .15, aim: -.1, shift: [.12, .08] }, { dist: 1.3, lift: .36, turn: 0, aim: -.1, shift: [.12, .08] }, { dist: 1.35, lift: .4, turn: .1, aim: -.1, shift: [.12, .08] }];
+const between = (a, b, k) => Object.fromEntries(Object.keys(a).map(q => [q, Array.isArray(a[q]) ? a[q].map((v, i) => v + (b[q][i] - v) * k) : a[q] + (b[q] - a[q]) * k]));
+
 export default async function (root) {
-  document.body.className = 'on-home';
-  const stage = h('div', { className: 'stage' }), year = h('span', { className: 'num', text: '0' }), left = h('dd'), slide = h('dd');
-  const cutBtn = h('button', { className: 'btn big', type: 'button', text: 'Cut these trees' }), undo = h('button', { className: 'link', type: 'button', text: 'Put them back', hidden: true });
-  const tl = timeline({ onyear: y => draw(y) });
-  const after = h('div', { className: 'hero-after', hidden: true }, h('p', { className: 'hero-year' }, 'Year ', year), h('dl', { className: 'reads' }, h('div', {}, h('dt', { text: 'Root strength, old and new' }), left), h('div', {}, h('dt', { text: 'Ground likely to slide' }), slide)), tl.el);
-  const before = h('div', { className: 'hero-before' }, cutBtn, h('p', { text: 'A real square kilometre of the Oregon Coast Range. Roots are drawn about 30 times deeper than life.' }));
-  const search = h('form', { className: 'find', onsubmit: e => { e.preventDefault(); const q = e.target.q.value.trim(); location.hash = '#/hills' + (q ? '?q=' + encodeURIComponent(q) : ''); } }, h('label', { htmlFor: 'q', text: 'Town, address or coordinates' }), h('div', {}, h('input', { id: 'q', name: 'q', autocomplete: 'off', placeholder: 'Astoria, Oregon' }), h('button', { className: 'btn', type: 'submit', text: 'Find my hill' })));
-  root.append(
-    h('section', { className: 'hero' }, stage, h('div', { className: 'hero-words' }, h('h1', {}, 'The hill falls years after the trees do.'), h('p', {}, 'Roots keep gripping the soil after a tree is cut, then they rot. Holdfast shows which trees are holding your slope, and when it is weakest.')), h('div', { className: 'hero-ground' }, before, after, undo)),
-    h('section', { className: 'under' },
-      h('div', { className: 'guide' }, h('blockquote', {}, 'Barely stable slopes may fail several years after clearing or thinning.'), h('p', {}, 'That is Washington State’s guide for bluff owners. It says dead roots lose their grip over three to nine years. It cannot tell you which trees, or how much ground. ', h('a', { href: 'https://apps.ecology.wa.gov/publications/documents/9331.pdf', text: 'Ecology publication 93-31' }))),
-      h('div', { className: 'keepers' }, h('div', { className: 'keep-map' }), h('div', { className: 'keep-words' }, h('h2', { className: 'keep-line', text: 'Working out which trees matter' }), h('p', { className: 'keep-note' }), h('a', { className: 'btn light', href: '#/hill/portland/plan', text: 'Open this plan' }))),
-      h('div', { className: 'start' }, h('h2', { text: 'Try it on your own slope' }), search, h('ul', { className: 'samples' }, ...SAMPLES.map(s => h('li', {}, h('a', { href: `#/hill/${s.id}` }, h('strong', { text: s.name }), h('span', { text: s.line })))))), foot()));
-  const L = live(await loadSample('oregon')), opt = optOf(L.rec.opt), { hill } = L, rain = 100, mask = heroCut(hill); let t = -1, scene = null, map = null;
-  const buf = new Float32Array(hill.n ** 2);
-  if (webgl()) { scene = new HillScene(stage, hill, { zoom: false, deep: 900, label: 'A forested hillside cut open to show its roots', view: innerWidth < 700 ? { dist: 1.5, lift: .3, aim: .1, turn: .2, shift: [.1, -.13] } : { dist: 1.3, lift: .25, aim: -.1, turn: .2, shift: [-.04, -.165] } }); }
-  else { map = mapView(stage, L); stage.classList.add('from-above'); } stage.scene = scene;
-  const paint = () => scene ? scene.show({ t, opt, risk: hill.risk(t, opt, rain, buf) }) : map.draw({ risk: hill.risk(t, opt, rain, buf) });
-  const draw = y => { t = y; const p = hill.risk(t, opt, rain, buf); scene ? scene.show({ t, opt, risk: p }) : map.draw({ risk: p }); year.textContent = Math.round(y); left.textContent = pct(cutStrength(y, opt) / opt.max); slide.textContent = area(hill.summary(p).likely); };
-  paint();
-  cutBtn.onclick = () => { hill.cut = mask; hill.changed(); const b0 = hill.summary(hill.risk(-1, opt, rain)).likely; tl.data(hill.timeline(opt, rain, 40, 1), b0); before.hidden = true; after.hidden = false; undo.hidden = false; draw(0); setTimeout(() => tl.play(6, 4600), calm() ? 0 : 900); after.querySelector('input').focus({ preventScroll: true }); };
-  undo.onclick = () => { tl.stop(); hill.cut = new Uint8Array(hill.n ** 2); hill.changed(); t = -1; paint(); before.hidden = false; after.hidden = true; undo.hidden = true; cutBtn.focus({ preventScroll: true }); };
-  // The keep plan for the Portland example, computed on this page when it comes into view.
-  const box = root.querySelector('.keep-map'); let m2 = null; const io = new IntersectionObserver(async es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); const { presetCut } = await import('../presets.js'), { planKeep, atShare, evenThin } = await import('../../core/plan.js');
-    const P = live(await loadSample('portland')), o = optOf(P.rec.opt); if (!box.isConnected) return; P.hill.cut = presetCut(P); P.hill.changed(); const plan = planKeep(P.hill, o, 100), k = atShare(plan.steps, .1), s = plan.steps[k], keep = new Set(plan.order.slice(0, k).flatMap(c => c.cells));
-    m2 = mapView(box, P, { frame: 'cut' }); m2.draw({ risk: P.hill.risk(plan.year, o, 100), keep, grow: true });
-    root.querySelector('.keep-line').textContent = `Keep ${pct(s.share)} of the trees, prevent ${pct(s.avoided)} of the added sliding.`; root.querySelector('.keep-note').textContent = `On this Portland slope, the green clumps do most of the holding. Leaving the same number of trees evenly spaced prevents ${pct(evenThin(P.hill, o, 100, s.share))}. Model result for a ${100} mm day in the weakest year.`; }, { rootMargin: '200px' }); io.observe(box);
-  return () => { tl.stop(); io.disconnect(); scene?.dispose(); map?.dispose(); m2?.dispose(); };
+  document.body.className = 'on-home'; const mine = (await allHills())[0], next = mine && nextStep(mine);
+  const stage = h('div', { className: 'stage' }), out = { felled: h('b', { text: 'a clearing' }), left: h('b'), year: h('b', { text: 'Year 6' }), slide: h('b') };
+  const card = (k, title, body, acts) => h('article', { className: 'chapter', hidden: k > 0 }, k ? h('p', { className: 'ch-season' }, icon(['', 'walk', 'mark', 'plant', 'watch'][k], 22), NAMES[k]) : null, h('h2', { text: title }), h('p', {}, ...body), h('div', { className: 'acts' }, ...acts));
+  const go = (href, text, cls = '') => h('a', { className: 'btn ' + cls, href, text });
+  const cards = [
+    next ? card(0, `Back to ${mine.name.split(',')[0]}`, [`${next.title}. ${next.why}`], [go(`#/hill/${mine.id}/${next.page}`, next.title), go('#/hills', 'All my hills', 'quiet')])
+      : card(0, 'Your trees are holding the hill up.', ['Cut them, and the roots rot slowly underground. The weak winters come years later. Holdfast helps you choose which trees stay, then looks after the slope with you, season by season.'], [go('#/hills', 'Open my hill'), go('#/hill/portland', 'Try an example', 'quiet')]),
+    card(1, 'Walk the hill', ['Holdfast picks six places where your slope leans on its roots, and joins them into a loop. You look for cracks, leaning trees, wet ground and bulges.'], [go('#/hill/portland/walk', 'See a walk')]),
+    card(2, 'Mark the trees', ['Paint what you might cut. Here ', out.felled, ' of Oregon forest comes down. Holdfast then finds the clumps worth leaving.'], [go('#/hill/portland/mark', 'Mark some trees')]),
+    card(3, 'Plant before the rains', ['One year on, the old Douglas-fir roots have ', out.left, ' of their grip left. Seedlings go in now, because new roots need decades.'], [go('#/hill/portland/plant', 'Compare planting plans')]),
+    card(4, 'Watch the weak winters', [out.year, ' after the cut, ', out.slide, ' would probably slide in a day with 4 inches of rain. Holdfast compares the forecast with what your hill can take.'], [go('#/hill/portland/watch', 'Watch the weather')]),
+  ];
+  const dial = h('div', { className: 'dial', role: 'group', 'aria-label': 'Jump to a season' }, ...NAMES.map((n, k) => h('button', { type: 'button', className: `d-${n.toLowerCase()}`, text: n, onclick: () => scrollTo({ top: k * story.offsetHeight / 5.6, behavior: calm() ? 'auto' : 'smooth' }) })));
+  const sticky = h('div', { className: 'story-view' }, h('h1', { className: 'giant' }, ...'HOLDFAST'.split('').map(c => h('span', { 'aria-hidden': 'true', text: c })), h('span', { className: 'sr', text: 'Holdfast' })), stage, h('div', { className: 'wayside' }, ...cards, dial)), story = h('section', { className: 'story' }, sticky);
+  const find = h('form', { className: 'find', onsubmit: e => { e.preventDefault(); const q = e.target.q.value.trim(); location.hash = '#/hills' + (q ? '?q=' + encodeURIComponent(q) : ''); } }, h('label', { htmlFor: 'q', text: 'Town, address or coordinates' }), h('div', {}, h('input', { id: 'q', name: 'q', autocomplete: 'off', placeholder: 'Astoria, Oregon' }), h('button', { className: 'btn', type: 'submit', text: 'Find my hill' })));
+  const covers = h('ul', { className: 'folds' });
+  root.append(story, h('section', { className: 'after' },
+    h('figure', { className: 'plaque' }, h('blockquote', { text: '“Barely stable slopes may fail several years after clearing or thinning.”' }), h('figcaption', {}, 'Washington State’s guide for bluff owners says dead roots lose their grip over three to nine years. It cannot say which trees matter on your slope. ', h('a', { href: 'https://apps.ecology.wa.gov/publications/documents/9331.pdf', text: 'Ecology publication 93-31' }))),
+    h('div', { className: 'pick' }, h('div', {}, h('h2', { text: 'Pick up a map' }), h('p', { text: 'Three real hills to try, or bring your own. No account. Your hills stay in this browser.' }), find), covers), foot()));
+
+  const L = live(await loadSample('oregon')), opt = optOf(L.rec.opt), { hill } = L, rain = 100, mask = heroCut(hill), none = new Uint8Array(hill.n ** 2), buf = new Float32Array(hill.n ** 2); if (!sticky.isConnected) return;
+  const inner = mask.reduce((s, v, i) => s + (v && hill.inside(i) ? 1 : 0), 0) * 25; out.felled.textContent = area(inner); out.left.textContent = pct(decay(opt.sp, 1));
+  const sky = skyView(sticky, hill); let scene = null, map = null, shown = -1, key = '', drag = 0, nudge = 0;
+  if (webgl()) scene = new HillScene(stage, hill, { zoom: false, deep: 900, season: 'spring', label: 'A forested hill in the Oregon Coast Range, cut open to show its roots' }); else { map = mapView(stage, L, { season: 'summer' }); sticky.classList.add('flat'); }
+  stage.scene = scene; sky.draw(PAL[0], { horizon: .6, sun: [.76, .2] });
+  function at(p) {
+    const k = Math.min(3, Math.floor(p)), f = p - k, near = Math.round(p), ease = f * f * (3 - 2 * f), narrow = innerWidth < 820, V = narrow ? tall : wide, pose = between(V[k], V[k + 1], ease); pose.turn += drag + nudge;
+    const t = p < 1.7 ? -1 : p < 2.6 ? 0 : p < 3 ? 1 : Math.round((1 + 5 * Math.min(1, (p - 3) / .8)) * 4) / 4, cut = t >= 0 ? mask : none, pk = Math.round(ease * 12) / 12, now = [k, pk, t].join();
+    if (near !== shown) { shown = near; cards.forEach((c, i) => { c.hidden = i !== near; }); [...dial.children].forEach((b, i) => i === near ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); document.body.dataset.season = PALETTES_NAME[near]; scene?.rainfall(near === 4 ? .8 : 0); }
+    if (now !== key) {
+      key = now; const pal = mixPalette(PAL[k], PAL[k + 1], pk); if (hill.cut !== cut) { hill.cut = cut; hill.changed(); } const risk = t < 0 ? null : hill.risk(t, opt, rain, buf); sticky.style.setProperty('--letter', pal.letter); sky.draw(pal, { horizon: .6, sun: [.76 - p * .05, .2 + p * .015] });
+      if (scene) { scene.tint(pal); scene.show({ t, opt, risk }); } else map.draw({ risk }); if (t >= 1) { out.year.textContent = `Year ${Math.round(t)}`; out.slide.textContent = area(hill.summary(risk).likely); }
+    }
+    scene?.home(pose);
+  }
+  const where = () => Math.max(0, Math.min(4, scrollY / (story.offsetHeight / 5.6))); let tick = 0; const on = () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => at(where())); }; at(0); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
+  // Drag to turn the hill; a mouse resting over it leans it slightly.
+  let from = null, back = null; stage.addEventListener('pointerdown', e => { from = [e.clientX, drag]; back?.(); stage.setPointerCapture(e.pointerId); }); stage.addEventListener('pointermove', e => { if (from) drag = from[1] - (e.clientX - from[0]) / innerWidth * 2.2; else if (e.pointerType === 'mouse' && !calm()) nudge = -(e.clientX / innerWidth - .5) * .1; else return; on(); });
+  for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, () => { from = null; const d0 = drag; back = animate(900, k => { drag = d0 * (1 - k * k * (3 - 2 * k)); at(where()); }); });
+  // The three example hills as folded maps.
+  const maps = []; let gone = false; (async () => { for (const [k, s] of SAMPLES.entries()) { const R = live(await loadSample(s.id)); if (gone) return; const pic = h('div', { className: 'fold-map' }); covers.append(h('li', {}, h('a', { className: 'fold', href: `#/hill/${s.id}` }, pic, h('span', { className: 'fold-name', text: s.name }), h('span', { className: 'fold-line', text: s.line })))); const m = mapView(pic, R, { season: ['autumn', 'summer', 'winter'][k], label: `Map of ${s.name}`, fine: false }); m.draw({}); maps.push(m); } })();
+  return () => { gone = true; removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(tick); back?.(); sky.dispose(); scene?.dispose(); map?.dispose(); maps.forEach(m => m.dispose()); };
 }
-export const foot = () => h('footer', { className: 'foot' }, h('p', {}, 'Holdfast is a screening tool, not an engineering report. It models shallow slides in soil, not deep ones in rock. If a slope is moving or a house depends on it, call a geotechnical engineer.'), h('p', {}, h('a', { href: '#/evidence', text: 'How well it works, sources and limits' })));
+const PALETTES_NAME = ['spring', 'spring', 'summer', 'autumn', 'winter'];
+export const foot = () => h('footer', { className: 'foot' }, h('p', {}, 'Holdfast is a screening tool, not an engineering report. It models shallow slides in soil, not deep ones in rock. If a slope is moving or a house depends on it, call a geotechnical engineer.'), h('p', {}, h('a', { href: '#/proof', text: 'How far to trust it' })));

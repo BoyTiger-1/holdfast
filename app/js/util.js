@@ -12,7 +12,7 @@ export function h(tag, props = {}, ...kids) {
   for (const c of kids.flat(9)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
   return e;
 }
-h.svg = new Set(['path', 'line', 'circle', 'rect', 'g', 'text', 'polyline', 'polygon', 'defs', 'clipPath', 'tspan']);
+h.svg = new Set(['path', 'line', 'circle', 'rect', 'g', 'text', 'polyline', 'polygon', 'defs', 'clipPath', 'tspan', 'title', 'ellipse']);
 
 export const units = {
   get us() { return localStorage.getItem('holdfast.units') !== 'metric'; },
@@ -34,14 +34,14 @@ export function animate(ms, step, done) {
   let id, t0; const f = t => { t0 ??= t; const k = Math.min(1, (t - t0) / ms); step(k); if (k < 1) id = requestAnimationFrame(f); else done?.(); };
   id = requestAnimationFrame(f); return () => cancelAnimationFrame(id);
 }
-export function toast(msg) {
+export function toast(msg, act, on) {
   let t = document.querySelector('.toast'); if (!t) document.body.append(t = h('div', { className: 'toast', role: 'status' }));
-  t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200);
+  t.replaceChildren(h('span', { text: msg }), ...(act ? [h('button', { type: 'button', text: act, onclick: () => { t.classList.remove('on'); on(); } })] : [])); t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), act ? 7000 : 3600);
 }
 export function download(name, text, type) {
   const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-export const RISK = [[232, 178, 150], [224, 106, 74], [214, 53, 32], [128, 16, 14]];
+export const RISK = [[248, 176, 138], [240, 108, 72], [222, 48, 28], [140, 14, 18]];
 // 0..1 chance to a colour laid over the ground colour. Nothing is tinted below 0.1.
 export function riskOver(p, r, g, b, out, o, scale = 1) {
   if (p < 0.1) { out[o] = r; out[o + 1] = g; out[o + 2] = b; return; }
