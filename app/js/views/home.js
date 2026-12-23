@@ -4,8 +4,8 @@ export const title = 'A field guide to your own hillside';
 export function heroCut(hill) { const n = hill.n, m = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = Math.atan2(y - 110, x - 42), r = 44 + 5 * Math.sin(a * 3 + 1) + 4 * Math.sin(a * 5); if (Math.hypot(x - 42, y - 110) < r) m[y * n + x] = 1; } return m; }
 
 const NAMES = ['Start', 'Spring', 'Summer', 'Autumn', 'Winter'], PAL = ['spring', 'spring', 'summer', 'autumn', 'winter'].map(s => PALETTES[s]);
-const wide = [{ dist: 1.3, lift: .2, turn: .2, aim: -.05, shift: [-.05, -.17] }, { dist: 1.12, lift: .27, turn: .42, aim: .1, shift: [-.05, -.14] }, { dist: 1.02, lift: .33, turn: .12, aim: .12, shift: [.05, -.12] }, { dist: .94, lift: .36, turn: -.02, aim: .1, shift: [.07, -.1] }, { dist: .98, lift: .4, turn: .1, aim: .1, shift: [.05, -.1] }];
-const tall = [{ dist: 1.7, lift: .22, turn: .2, aim: -.2, shift: [0, .04] }, { dist: 1.5, lift: .3, turn: .4, aim: -.1, shift: [0, .06] }, { dist: 1.4, lift: .34, turn: .15, aim: -.1, shift: [.12, .08] }, { dist: 1.3, lift: .36, turn: 0, aim: -.1, shift: [.12, .08] }, { dist: 1.35, lift: .4, turn: .1, aim: -.1, shift: [.12, .08] }];
+const wide = [{ dist: 1.22, lift: .19, turn: .2, aim: -.05, shift: [-.05, -.035] }, { dist: 1.12, lift: .27, turn: .42, aim: .1, shift: [-.05, -.14] }, { dist: 1.02, lift: .33, turn: .12, aim: .12, shift: [.05, -.12] }, { dist: .94, lift: .36, turn: -.02, aim: .1, shift: [.07, -.1] }, { dist: .98, lift: .4, turn: .1, aim: .1, shift: [.05, -.1] }];
+const tall = [{ dist: 1.6, lift: .22, turn: .2, aim: -.1, shift: [0, .1] }, { dist: 1.5, lift: .3, turn: .4, aim: -.1, shift: [0, .06] }, { dist: 1.4, lift: .34, turn: .15, aim: -.1, shift: [.12, .08] }, { dist: 1.3, lift: .36, turn: 0, aim: -.1, shift: [.12, .08] }, { dist: 1.35, lift: .4, turn: .1, aim: -.1, shift: [.12, .08] }];
 const between = (a, b, k) => Object.fromEntries(Object.keys(a).map(q => [q, Array.isArray(a[q]) ? a[q].map((v, i) => v + (b[q][i] - v) * k) : a[q] + (b[q] - a[q]) * k]));
 
 export default async function (root) {

@@ -217,7 +217,7 @@ export class HillScene {
     const { hill, m } = this; let sx = 0, sy = 0, gx = 0, gy = 0, c = 0;
     for (let y = 1; y < m - 1; y++) for (let x = 1; x < m - 1; x++) if (hill.cut[this.idx(x, y)]) { sx += x; sy += y; gx += this.h(x - 1, y) - this.h(x + 1, y); gy += this.h(x, y - 1) - this.h(x, y + 1); c++; }
     if (!c) return; const a1 = Math.atan2(gx, gy), t1 = new T.Vector3(this.px(sx / c) * .85, this.h(Math.round(sx / c), Math.round(sy / c)) * .6 + 60, this.px(sy / c) * .85), t0 = this.controls.target.clone(), o = this.camera.position.clone().sub(t0), r0 = Math.hypot(o.x, o.z), y0 = o.y, a0 = Math.atan2(o.x, o.z), d = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
-    this.swing?.(); this.swing = animate(1100, k => { const e = k * k * (3 - 2 * k), a = a0 + d * e; this.controls.target.lerpVectors(t0, t1, e); const r = r0 * (1 - .34 * e); this.camera.position.set(Math.sin(a) * r, y0 * (1 - .34 * e), Math.cos(a) * r).add(this.controls.target); this.dirty = true; });
+    this.swing?.(); this.swing = animate(1100, k => { const e = k * k * (3 - 2 * k), a = a0 + d * e; this.controls.target.lerpVectors(t0, t1, e); const near = c < 2500 ? .52 : .34, r = r0 * (1 - near * e); this.camera.position.set(Math.sin(a) * r, y0 * (1 - near * .85 * e), Math.cos(a) * r).add(this.controls.target); this.dirty = true; });
   }
   dispose() { this.swing?.(); cancelAnimationFrame(this.raf); this.ro.disconnect(); this.abort.abort(); this.controls.dispose(); this.scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); this.renderer.dispose(); this.renderer.forceContextLoss?.(); this.canvas.remove(); }
 }
