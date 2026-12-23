@@ -9,7 +9,7 @@ const blur = (src, n) => smooth(src, n, 1);       // roots reach a few metres pa
 
 export class Hill {
   constructor({ z, canopy, n = N, cell = CELL, edge = EDGE }, table) {
-    Object.assign(this, { n, cell, edge, table, canopy });
+    Object.assign(this, { n, cell, edge, table }); this.canopy = canopy = smooth(canopy, n, 3);   // tree cover maps have 10 to 30 m pixels
     this.z = smooth(z, n, 1); this.theta = slope(this.z, n, cell); this.area = specificArea(this.z, n, cell); this.to = flowTo(this.z, n);
     this.cut = new Uint8Array(n * n); this.trees = blur(canopy, n); this.changed();
   }

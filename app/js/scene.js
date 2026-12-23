@@ -95,10 +95,10 @@ export class HillScene {
     for (let k = 0; k < 3; k++) strand((R() - .5) * 5, 0, -Math.PI * (0.15 + 0.7 * (k + R()) / 3), 12 + R() * 9, 0.6, 0, 0, 1);
   }
   buildTrees() {
-    const { m, hill } = this, step = 1.7, spots = [];
+    const { m, hill } = this, step = 1.7, spots = [], roof = roofs(this.osm, hill.n);
     for (let v = 0, q = 0; v < m - 1; v += step) for (let u = 0; u < m - 1; u += step, q++) {
       const x = Math.min(m - 1, u + hash(q) * step), y = Math.min(m - 1, v + hash(q + 9e4) * step), i = this.idx(x | 0, y | 0);
-      if (hash(q + 5e4) < hill.canopy[i]) spots.push([x, y, i, 0.75 + hash(q + 7e4) * 0.55]);
+      if (hash(q + 5e4) < hill.canopy[i] && !roof.has(i)) spots.push([x, y, i, 0.75 + hash(q + 7e4) * 0.55]);
     }
     const P = [], N = [], I = [], cone = (y0, y1, r, k = 6) => { const b = P.length / 3; for (let i = 0; i < k; i++) { const a = i / k * 6.2832; P.push(Math.cos(a) * r, y0, Math.sin(a) * r); N.push(Math.cos(a), .45, Math.sin(a)); } P.push(0, y1, 0); N.push(0, 1, 0); for (let i = 0; i < k; i++) I.push(b + i, b + k, b + (i + 1) % k); };
     cone(3, 15, 4.1); cone(10, 24, 2.8);
@@ -190,9 +190,11 @@ export class HillScene {
   faceCut() {
     const { hill, m } = this; let sx = 0, sy = 0, gx = 0, gy = 0, c = 0;
     for (let y = 1; y < m - 1; y++) for (let x = 1; x < m - 1; x++) if (hill.cut[this.idx(x, y)]) { sx += x; sy += y; gx += this.h(x - 1, y) - this.h(x + 1, y); gy += this.h(x, y - 1) - this.h(x, y + 1); c++; }
-    if (!c) return; const a1 = Math.atan2(gx, gy), t1 = new T.Vector3(this.px(sx / c) * .45, this.controls.target.y, this.px(sy / c) * .45), t0 = this.controls.target.clone(), o = this.camera.position.clone().sub(t0), r = Math.hypot(o.x, o.z), a0 = Math.atan2(o.x, o.z), d = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
-    this.swing?.(); this.swing = animate(1100, k => { const e = k * k * (3 - 2 * k), a = a0 + d * e; this.controls.target.lerpVectors(t0, t1, e); this.camera.position.set(Math.sin(a) * r, o.y, Math.cos(a) * r).add(this.controls.target); this.dirty = true; });
+    if (!c) return; const a1 = Math.atan2(gx, gy), t1 = new T.Vector3(this.px(sx / c) * .85, this.h(Math.round(sx / c), Math.round(sy / c)) * .6 + 60, this.px(sy / c) * .85), t0 = this.controls.target.clone(), o = this.camera.position.clone().sub(t0), r0 = Math.hypot(o.x, o.z), y0 = o.y, a0 = Math.atan2(o.x, o.z), d = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
+    this.swing?.(); this.swing = animate(1100, k => { const e = k * k * (3 - 2 * k), a = a0 + d * e; this.controls.target.lerpVectors(t0, t1, e); const r = r0 * (1 - .34 * e); this.camera.position.set(Math.sin(a) * r, y0 * (1 - .34 * e), Math.cos(a) * r).add(this.controls.target); this.dirty = true; });
   }
   dispose() { this.swing?.(); cancelAnimationFrame(this.raf); this.ro.disconnect(); this.abort.abort(); this.controls.dispose(); this.scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); this.renderer.dispose(); this.renderer.forceContextLoss?.(); this.canvas.remove(); }
 }
+// Cells under or right beside a building.
+export function roofs(osm, n) { const s = new Set(); for (const r of osm?.buildings || []) for (const [x, y] of houseCells(r, n, 0)) s.add(y * n + x); return s; }
 export function houseCells(p, m, pad = 1) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const out = []; for (let y = Math.max(0, Math.floor(y0) - pad); y <= Math.min(m - 1, Math.floor(y1) + pad); y++) for (let x = Math.max(0, Math.floor(x0) - pad); x <= Math.min(m - 1, Math.floor(x1) + pad); x++) out.push([x, y]); return out; }

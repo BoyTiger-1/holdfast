@@ -17,11 +17,10 @@ export default async function (root) {
     h('section', { className: 'under' },
       h('div', { className: 'guide' }, h('blockquote', {}, 'Barely stable slopes may fail several years after clearing or thinning.'), h('p', {}, 'That is Washington State’s guide for bluff owners. It says dead roots lose their grip over three to nine years. It cannot tell you which trees, or how much ground. ', h('a', { href: 'https://apps.ecology.wa.gov/publications/documents/9331.pdf', text: 'Ecology publication 93-31' }))),
       h('div', { className: 'keepers' }, h('div', { className: 'keep-map' }), h('div', { className: 'keep-words' }, h('h2', { className: 'keep-line', text: 'Working out which trees matter' }), h('p', { className: 'keep-note' }), h('a', { className: 'btn light', href: '#/hill/portland/plan', text: 'Open this plan' }))),
-      h('div', { className: 'start' }, h('h2', { text: 'Try it on your own slope' }), search, h('ul', { className: 'samples' }, ...SAMPLES.map(s => h('li', {}, h('a', { href: `#/hill/${s.id}` }, h('strong', { text: s.name }), h('span', { text: s.line }))))))),
-    foot());
+      h('div', { className: 'start' }, h('h2', { text: 'Try it on your own slope' }), search, h('ul', { className: 'samples' }, ...SAMPLES.map(s => h('li', {}, h('a', { href: `#/hill/${s.id}` }, h('strong', { text: s.name }), h('span', { text: s.line })))))), foot()));
   const L = live(await loadSample('oregon')), opt = optOf(L.rec.opt), { hill } = L, rain = 100, mask = heroCut(hill); let t = -1, scene = null, map = null;
   const buf = new Float32Array(hill.n ** 2);
-  if (webgl()) { scene = new HillScene(stage, hill, { zoom: false, deep: 900, label: 'A forested hillside cut open to show its roots', view: innerWidth < 700 ? { dist: 1.9, lift: .5, aim: .1, turn: .3, shift: [0, -.12] } : { dist: 1.3, lift: .25, aim: -.1, turn: .2, shift: [-.04, -.165] } }); }
+  if (webgl()) { scene = new HillScene(stage, hill, { zoom: false, deep: 900, label: 'A forested hillside cut open to show its roots', view: innerWidth < 700 ? { dist: 1.5, lift: .3, aim: .1, turn: .2, shift: [.1, -.13] } : { dist: 1.3, lift: .25, aim: -.1, turn: .2, shift: [-.04, -.165] } }); }
   else map = mapView(stage, L); stage.scene = scene;
   const paint = () => scene ? scene.show({ t, opt, risk: hill.risk(t, opt, rain, buf) }) : map.draw({ risk: hill.risk(t, opt, rain, buf) });
   const draw = y => { t = y; const p = hill.risk(t, opt, rain, buf); scene ? scene.show({ t, opt, risk: p }) : map.draw({ risk: p }); year.textContent = Math.round(y); left.textContent = pct(cutStrength(y, opt) / opt.max); slide.textContent = area(hill.summary(p).likely); };

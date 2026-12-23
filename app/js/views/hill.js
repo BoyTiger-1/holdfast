@@ -1,7 +1,7 @@
 import { h, area, pct, rainText, lengthText, units, toast, download, plural } from '../util.js';
 import { openRecord, live, optOf, saveLive, isSample, dropHill, shareLink } from '../store.js';
 import { HillScene, webgl } from '../scene.js'; import { mapView } from '../map.js'; import { timeline } from '../timeline.js'; import { SPECIES, STANDS, cutStrength } from '../../core/roots.js';
-import { rainAt, gumbel } from '../../core/rain.js'; import { photoTiles, photoSource } from '../../core/place.js'; import { geoToMask } from '../codec.js'; import { worstDisc } from '../presets.js'; import { houseCells } from '../scene.js';
+import { rainAt, gumbel } from '../../core/rain.js'; import { photoTiles, photoSource } from '../../core/place.js'; import { geoToMask } from '../codec.js'; import { presetCut } from '../presets.js'; import { houseCells } from '../scene.js';
 export const title = 'Your hill';
 
 export default async function (root, { args: [id] }) {
@@ -23,7 +23,7 @@ export default async function (root, { args: [id] }) {
   const replant = h('label', { className: 'check' }, h('input', { type: 'checkbox', checked: o.replant, onchange: e => { o.replant = e.target.checked; refresh(); } }), 'Replant the next year');
   const chk = (label, on, hint) => h('label', { className: 'check', title: hint }, h('input', { type: 'checkbox', onchange: e => on(e.target.checked) }), label);
   const actions = h('div', { className: 'acts' }, h('a', { className: 'btn light', href: `#/hill/${id}/plan`, text: 'Which trees should stay?' }));
-  const quick = h('div', { className: 'quick' }, h('p', { text: 'Pick up the cutting tool and paint, or start with a ready-made cut.' }), h('button', { className: 'btn light', type: 'button', text: 'Cut the riskiest clearing', onclick: () => { snap(); hill.cut = worstDisc(L); edited(true); scene?.faceCut(); } }), h('button', { className: 'btn quiet', type: 'button', text: 'Load a boundary file', onclick: () => file.click() }));
+  const quick = h('div', { className: 'quick' }, h('p', { text: 'Pick up the cutting tool and paint, or start with a ready-made cut.' }), h('button', { className: 'btn light', type: 'button', text: 'Cut the riskiest clearing', onclick: () => { snap(); hill.cut = presetCut(L); edited(true); scene?.faceCut(); } }), h('button', { className: 'btn quiet', type: 'button', text: 'Load a boundary file', onclick: () => file.click() }));
   root.append(h('div', { className: 'tool' }, h('div', { className: 'world' }, stage, h('div', { className: 'bar' }, tools, brushRow, undoB), h('div', { className: 'ground-strip' }, yearEl, tl.el)),
     h('aside', { className: 'panel', 'aria-label': 'Result and settings' }, name, h('div', { 'aria-live': 'polite' }, answer, detail, below), quick, actions,
       h('div', { className: 'fields' }, pick('Kind of tree', SPECIES, o.species, v => { o.species = v; refresh(); }), pick('Age of the forest', STANDS, o.stand, v => { o.stand = v; refresh(); }), replant,

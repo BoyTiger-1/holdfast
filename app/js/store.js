@@ -35,6 +35,6 @@ export const newId = () => Date.now().toString(36) + Math.random().toString(36).
 
 // A link that rebuilds the same hill, cut and settings on someone else's screen.
 export function shareLink(L) {
-  const o = L.rec.opt, q = new URLSearchParams({ at: `${L.rec.lon.toFixed(6)},${L.rec.lat.toFixed(6)}`, n: L.rec.name, s: o.species, f: o.stand, r: o.replant ? 1 : 0, d: o.delay, mm: o.rain, c: packMask(L.hill.cut) });
+  const o = L.rec.opt, q = new URLSearchParams({ at: `${L.rec.lat.toFixed(6)},${L.rec.lon.toFixed(6)}`, n: L.rec.name, s: o.species, f: o.stand, r: o.replant ? 1 : 0, d: o.delay, mm: o.rain, c: packMask(L.hill.cut) });
   if (isSample(L.rec.id)) q.set('id', L.rec.id); return `${location.href.split('#')[0]}#/open?${q}`;
 }

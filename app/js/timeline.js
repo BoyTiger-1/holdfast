@@ -13,7 +13,7 @@ export function timeline({ years = 40, onyear, label = 'Years since the cut' }) 
     data(d, before) {
       data = d; const top = Math.max(1, ...d.map(p => p.likely), before) * 1.12, X = p => p.year / years * W, Y = v => H - v / top * H;
       const pts = d.map(p => `${X(p).toFixed(1)},${Y(p.likely).toFixed(1)}`).join('L'); line.setAttribute('d', 'M' + pts); fill.setAttribute('d', `M0,${H}L${pts}L${W},${H}Z`); base.setAttribute('y1', Y(before)); base.setAttribute('y2', Y(before));
-      const mx = d.reduce((a, b) => b.likely > a.likely ? b : a, d[0]); if (mx.likely > before * 1.05 + 25) { peak.hidden = false; peak.textContent = `Worst in year ${mx.year}: ${area(mx.likely)}`; const f = mx.year / years; peak.style.left = `${f * 100}%`; peak.classList.toggle('flip', f > .6); } else peak.hidden = true;
+      const mx = d.reduce((a, b) => b.likely > a.likely || (b.likely === a.likely && b.expected > a.expected) ? b : a, d[0]); if (mx.likely > before * 1.05 + 25) { peak.hidden = false; peak.textContent = `Worst in year ${mx.year}: ${area(mx.likely)}`; const f = mx.year / years; peak.style.left = `${f * 100}%`; peak.classList.toggle('flip', f > .6); } else peak.hidden = true;
     },
     play(to, ms = 4200, done) { stop?.(); stop = animate(ms, k => put(to * (1 - Math.pow(1 - k, 2))), done); }, stop: () => stop?.(),
   };

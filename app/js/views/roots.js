@@ -4,7 +4,7 @@ const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s
 // One tree's roots as short segments: x, y (metres), width, how far along the root (0 at the trunk, 1 at the tip).
 function rootSet(seed, count, reach) {
   const out = []; let s = seed; const R = () => hash(s += 1.31);
-  const go = (x, y, a, len, w, al, gen) => { const n = 9; for (let q = 0; q < n; q++) { const X = x + Math.cos(a) * len / n, Y = Math.min(1.5, y + Math.sin(a) * len / n), b = al + (1 - al) * (q + 1) / n; out.push([x, y, X, Y, w * (1 - .75 * q / n), b]); x = X; y = Y; a += (R() - .5) * .75; a += ((a > Math.PI / 2 ? 2.75 : .4) - a) * .14; if (gen < 3 && R() < (gen ? .42 : .75)) go(x, y, a + (R() < .5 ? -1 : 1) * (.4 + R() * .7), len * (.3 + R() * .25), w * .5, b, gen + 1); } };
+  const go = (x, y, a, len, w, al, gen) => { const n = 9; for (let q = 0; q < n; q++) { const X = x + Math.cos(a) * len / n, Y = Math.max(.07, Math.min(1.33, y + Math.sin(a) * len / n)), b = al + (1 - al) * (q + 1) / n; out.push([x, y, X, Y, w * (1 - .75 * q / n), b]); x = X; y = Y; a += (R() - .5) * .75; a += ((a > Math.PI / 2 ? 2.75 : .4) - a) * .14; if (gen < 3 && R() < (gen ? .42 : .75)) go(x, y, a + (R() < .5 ? -1 : 1) * (.4 + R() * .7), len * (.3 + R() * .25), w * .5, b, gen + 1); } };
   for (let k = 0; k < count; k++) { const a = Math.PI * (.06 + .88 * (k + R() * .8) / count); go(0, .02, a, reach * (.55 + R() * .55) * (1 - .45 * Math.sin(a)), .11, 0, 0); } return out;
 }
 export default async function (root) {
@@ -18,7 +18,7 @@ export default async function (root) {
   const trees = Array.from({ length: 7 }, (_, i) => ({ u: (i - 3) * 4.7 + (hash(i + 3) - .5) * 1.1, cut: i > 0 && i < 6, old: rootSet(i * 91 + 5, 8, 3.5), young: rootSet(i * 57 + 9, 5, 2.4), size: 1 + hash(i * 5) * .25 }));
   function draw() {
     const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!W) return; if (cv.width !== W * d) cv.width = W * d; if (cv.height !== H * d) cv.height = H * d; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
-    const a = -o.angle * Math.PI / 180, S = Math.max(W / 25, 34) * (W < 700 ? 1.15 : 1), cx = W * .5, cy = H * .5, O = opt(), old = decay(O.sp, o.t), neu = O.replant ? regrow(o.t - O.delay, O.t90) : 0, brush = .35 * regrow(o.t, 11), risk = chance(o.t);
+    const a = o.angle * Math.PI / 180, S = Math.max(W / 25, 34) * (W < 700 ? 1.15 : 1), cx = W * .5, cy = H * .5, O = opt(), old = decay(O.sp, o.t), neu = O.replant ? regrow(o.t - O.delay, O.t90) : 0, brush = .35 * regrow(o.t, 11), risk = chance(o.t);
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#cbd7d5'); g.addColorStop(.7, '#e6ebe7'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.save(); c.translate(cx, cy); c.rotate(a); const far = Math.hypot(W, H);
     c.fillStyle = '#1a1310'; c.fillRect(-far, 0, 2 * far, far); const D = 1.05 * S * 1.6; const s2 = c.createLinearGradient(0, 0, 0, D); s2.addColorStop(0, '#5a4030'); s2.addColorStop(1, '#35241b'); c.fillStyle = s2; c.fillRect(-far, 0, 2 * far, D);
     c.fillStyle = `rgba(226,58,32,${Math.max(0, (risk - .1)) * .8})`; c.fillRect(-14.2 * S, 0, 28.4 * S, D); c.strokeStyle = risk > .5 ? '#ff8a70' : '#c3b39b'; c.lineWidth = 2; c.setLineDash([9, 8]); c.beginPath(); c.moveTo(-far, D); c.lineTo(far, D); c.stroke(); c.setLineDash([]); c.fillStyle = '#8fa06a'; c.fillRect(-far, -4, 2 * far, 5);
@@ -26,7 +26,7 @@ export default async function (root) {
     for (const T of trees) { const x = T.u * S, gone = T.cut; const v = Math.round(110 + 130 * (gone ? old : 1)); draw1(T.old, x, gone ? Math.max(.14, Math.pow(old, .7)) : 1, `rgb(${v},${v * .92 | 0},${v * .78 | 0})`, 1); if (gone) draw1(T.young, x + 1.5 * S, Math.max(neu, brush), '#cbe04a', .6);
       c.save(); c.translate(x, 0); c.rotate(-a); if (gone) { c.fillStyle = '#8a6a4c'; c.fillRect(-.22 * S, -.45 * S, .44 * S, .75 * S); c.fillStyle = '#d9bd94'; c.fillRect(-.22 * S, -.5 * S, .44 * S, .1 * S); } else fir(c, S * T.size, 1); c.restore();
       if (gone && neu > .02) { c.save(); c.translate(x + 1.5 * S, 0); c.rotate(-a); fir(c, S * T.size, Math.max(.06, neu * .9)); c.restore(); } }
-    c.restore(); yr.textContent = `Year ${Math.round(o.t)}`; says.textContent = `${pct(cutStrength(o.t, O) / O.max)} of root strength`; odds.textContent = `In a day with ${rainText(100)} of rain, ${Math.round(risk * 100)} of 100 plausible soils slide. With the trees standing, ${Math.round(chance(-1) * 100)} would.`;
+    c.restore(); document.body.classList.toggle('brand-dark', H * .5 - W * .42 * Math.tan(a) < 40 && W > 980); yr.textContent = `Year ${Math.round(o.t)}`; says.textContent = `${pct(cutStrength(o.t, O) / O.max)} of root strength`; odds.textContent = `In a day with ${rainText(100)} of rain, ${Math.round(risk * 100)} of 100 plausible soils slide. With the trees standing, ${Math.round(chance(-1) * 100)} would.`;
   }
   const fir = (c, S, k) => { const H = 8.5 * S * k; c.fillStyle = '#4a3626'; c.fillRect(-.14 * S * k, -1.4 * S * k, .28 * S * k, 1.7 * S * k); for (let i = 0; i < 4; i++) { const y = -1 * S * k - H * i * .19, w = (1.75 - i * .36) * S * k; c.fillStyle = ['#17392e', '#1d4a3a', '#235343', '#2a5d49'][i]; c.beginPath(); c.moveTo(-w, y); c.lineTo(0, y - H * .36); c.lineTo(w, y); c.closePath(); c.fill(); } };
   function all() {
