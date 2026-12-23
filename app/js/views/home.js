@@ -21,7 +21,7 @@ export default async function (root) {
   const L = live(await loadSample('oregon')), opt = optOf(L.rec.opt), { hill } = L, rain = 100, mask = heroCut(hill); let t = -1, scene = null, map = null;
   const buf = new Float32Array(hill.n ** 2);
   if (webgl()) { scene = new HillScene(stage, hill, { zoom: false, deep: 900, label: 'A forested hillside cut open to show its roots', view: innerWidth < 700 ? { dist: 1.5, lift: .3, aim: .1, turn: .2, shift: [.1, -.13] } : { dist: 1.3, lift: .25, aim: -.1, turn: .2, shift: [-.04, -.165] } }); }
-  else map = mapView(stage, L); stage.scene = scene;
+  else { map = mapView(stage, L); stage.classList.add('from-above'); } stage.scene = scene;
   const paint = () => scene ? scene.show({ t, opt, risk: hill.risk(t, opt, rain, buf) }) : map.draw({ risk: hill.risk(t, opt, rain, buf) });
   const draw = y => { t = y; const p = hill.risk(t, opt, rain, buf); scene ? scene.show({ t, opt, risk: p }) : map.draw({ risk: p }); year.textContent = Math.round(y); left.textContent = pct(cutStrength(y, opt) / opt.max); slide.textContent = area(hill.summary(p).likely); };
   paint();

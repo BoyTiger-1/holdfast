@@ -7,14 +7,14 @@ export const inUS = (lon, lat) => lon > -125 && lon < -66.5 && lat > 24.4 && lat
 const legend = new Map(TCC.map((h, i) => [parseInt(h, 16), i / 100]));
 const nearest = (r, g, b) => { let best = 0, d = 1e9; TCC.forEach((h, i) => { const v = parseInt(h, 16), e = Math.abs((v >> 16) - r) + Math.abs((v >> 8 & 255) - g) + Math.abs((v & 255) - b); if (e < d) { d = e; best = i / 100; } }); return best; };
 
-export function canopyUrl(g) {
+export function canopyUrl(g, us = inUS(g.lon, g.lat)) {
   const b = g.bbox.map(v => v.toFixed(2)).join(',');
-  return inUS(g.lon, g.lat)
+  return us
     ? `https://www.mrlc.gov/geoserver/mrlc_display/wms?service=WMS&version=1.1.1&request=GetMap&layers=nlcd_tcc_conus_2021_v2021-4&styles=&srs=EPSG:3857&bbox=${b}&width=${g.n}&height=${g.n}&format=image/png`
     : `https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer/exportImage?bbox=${b}&bboxSR=3857&imageSR=3857&size=${g.n},${g.n}&format=png&f=image`;
 }
-export function canopyFrom(rgba, g) {
-  const out = new Float32Array(g.n * g.n), us = inUS(g.lon, g.lat);
+export function canopyFrom(rgba, g, us = inUS(g.lon, g.lat)) {
+  const out = new Float32Array(g.n * g.n);
   for (let i = 0; i < out.length; i++) {
     const r = rgba[4 * i], gr = rgba[4 * i + 1], b = rgba[4 * i + 2], a = rgba[4 * i + 3];
     if (us) out[i] = a < 128 || (r > 250 && gr > 250 && b > 250) ? 0 : legend.get(r << 16 | gr << 8 | b) ?? nearest(r, gr, b);
@@ -44,15 +44,27 @@ export function readOsm(json, g) {
   return out;
 }
 
+// Public Overpass servers, tried in order. The main one is often full for a second or two, so it gets a second try.
+export const OVERPASS = [['https://overpass-api.de/api/interpreter', 0], ['https://overpass-api.de/api/interpreter', 1500], ['https://overpass.kumi.systems/api/interpreter', 0], ['https://overpass.private.coffee/api/interpreter', 0]];
+export async function loadOsm(g, io) {
+  let err; for (const [url, wait] of OVERPASS) try {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    const j = await io.json(url, 'data=' + encodeURIComponent(overpassQuery(g))); if (!Array.isArray(j.elements) || /error/i.test(j.remark || '')) throw new Error('Overpass: ' + (j.remark || 'no data')); return readOsm(j, g);
+  } catch (e) { err = e; } throw err;
+}
+// Tree cover: the US percent map first, the world land cover map if that is down or outside the US.
+export async function loadCanopy(g, io) {
+  if (inUS(g.lon, g.lat)) try { return { canopy: canopyFrom(await io.rgba(canopyUrl(g)), g), trees: 'nlcd' }; } catch { /* fall through to the world map */ }
+  return { canopy: canopyFrom(await io.rgba(canopyUrl(g, false)), g, false), trees: 'landcover' };
+}
+
 // io: { rgba(url) -> bytes, json(url, body) } so the same code runs in the browser and in the data scripts.
 export async function loadPlace(lon, lat, io, progress = () => {}) {
   const g = gridFor(lon, lat, N, CELL), notes = [];
   progress('ground'); const z = await elevations(g.bbox, N, N, 14, (tz, x, y) => io.rgba(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${tz}/${x}/${y}.png`));
   let lo = 1e9, hi = -1e9; for (const v of z) { if (v < lo) lo = v; if (v > hi) hi = v; }
   if (hi - lo < 12) throw new Error('This spot is almost flat. Shallow landslides need a slope: try the nearest hillside.');
-  progress('trees'); let canopy;
-  try { canopy = canopyFrom(await io.rgba(canopyUrl(g)), g); } catch { canopy = new Float32Array(N * N).fill(0.8); notes.push('The tree cover map did not answer, so the whole hill is drawn as forest.'); }
-  progress('houses and roads'); let osm = { buildings: [], roads: [] };
-  try { osm = readOsm(await io.json('https://overpass-api.de/api/interpreter', 'data=' + encodeURIComponent(overpassQuery(g))), g); } catch { notes.push('Houses and roads did not load, so what lies below the slope is not counted.'); osm = null; }
-  return { g, z, canopy, osm, notes };
+  progress('trees, houses and roads');
+  const [t, osm] = await Promise.all([loadCanopy(g, io).catch(() => { notes.push('No tree cover map answered, so the whole hill is drawn as forest.'); return { canopy: new Float32Array(N * N).fill(0.8), trees: 'none' }; }), loadOsm(g, io).catch(() => null)]);
+  return { g, z, ...t, osm, notes };
 }
