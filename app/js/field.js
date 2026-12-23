@@ -1,7 +1,7 @@
 // Shared pieces for the pages about one hill: a full-window picture with a sign beside it.
 import { h, lengthText } from './util.js'; import { openRecord, live, saveLive } from './store.js'; import { isWorrying, SIGNS } from '../core/walk.js'; import { houseCells } from './scene.js';
 export async function openHill(id) { const rec = await openRecord(id); if (!rec) throw new Error('That hill is not saved in this browser.'); return live(rec); }
-export const insets = () => innerWidth <= 980 ? [0, 0, 0, 0] : [0, 446, 0, 214];
+export const insets = () => innerWidth <= 980 ? [54, 4, 6, 4] : [0, 446, 0, 214];
 export const saver = L => { let t = 0; const now = () => { clearTimeout(t); t = 0; return saveLive(L); }, save = () => { clearTimeout(t); t = setTimeout(() => now().catch(() => { save.failed?.(); }), 400); }; save.now = now; save.drop = () => { clearTimeout(t); t = 0; }; save.end = () => { if (t) now().catch(() => {}); }; return save; };
 export const houseList = L => (L.rec.osm?.buildings || []).map(r => ({ ring: r, cells: houseCells(r, L.hill.n).map(([x, y]) => y * L.hill.n + x) }));
 export const worries = rec => (rec.walk?.stops || []).filter(s => isWorrying(rec.walk.seen?.[s.id])).map(s => ({ n: s.n, signs: rec.walk.seen[s.id].signs.filter(q => SIGNS.find(x => x.id === q)?.bad).map(q => SIGNS.find(x => x.id === q).name.toLowerCase()) }));

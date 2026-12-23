@@ -209,7 +209,7 @@ export class HillScene {
   resize() { const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.rainMat.uniforms.uRatio.value = w / h; if (this.shift) this.camera.setViewOffset(w, h, w * this.shift[0], h * this.shift[1], w, h); this.camera.updateProjectionMatrix(); this.dirty = true; }
   settle() { this.clock += 5; this.dirty = true; }
   frame(t) {
-    const dt = this.t0 ? Math.min(.1, (t - this.t0) / 1000) : 0; this.t0 = t; this.clock += calm() ? 5 : dt; this.controls.update(); let busy = false; const st = this.st.array; if (this._busyUntil === undefined || this.paintedAt !== this.st.version) { this.paintedAt = this.st.version; this._busyUntil = this.clock + 1.2; }
+    const dt = this.t0 ? Math.min(.1, (t - this.t0) / 1000) : 0; this.t0 = t; this.clock += calm() ? 5 : dt; if (this.wet && calm()) this.rainfall(0); this.controls.update(); let busy = false; const st = this.st.array; if (this._busyUntil === undefined || this.paintedAt !== this.st.version) { this.paintedAt = this.st.version; this._busyUntil = this.clock + 1.2; }
     if (this.clock < this._busyUntil || this.wet > 0) busy = true; this.rainMat.uniforms.uT.value = this.clock; if (!this.dirty && !busy) return; this.dirty = false; this.treeMat.uniforms.uNow.value = this.clock; this.renderer.render(this.scene, this.camera); this.frames = (this.frames || 0) + 1;
   }
   // Swing round so the cut faces the visitor.

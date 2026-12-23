@@ -1,11 +1,11 @@
-import { h, area, pct, calm, animate } from '../util.js'; import { loadSample, live, optOf, allHills, SAMPLES } from '../store.js';
+import { h, area, rainText, pct, calm, animate } from '../util.js'; import { loadSample, live, optOf, allHills, SAMPLES } from '../store.js';
 import { HillScene, webgl } from '../scene.js'; import { decay, cutStrength } from '../../core/roots.js'; import { mapView } from '../parkmap.js'; import { skyView } from '../sky.js'; import { PALETTES, mixPalette } from '../palettes.js'; import { nextStep } from '../../core/seasons.js'; import { icon } from '../post.js';
 export const title = 'A field guide to your own hillside';
 export function heroCut(hill) { const n = hill.n, m = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = Math.atan2(y - 110, x - 42), r = 44 + 5 * Math.sin(a * 3 + 1) + 4 * Math.sin(a * 5); if (Math.hypot(x - 42, y - 110) < r) m[y * n + x] = 1; } return m; }
 
 const NAMES = ['Start', 'Spring', 'Summer', 'Autumn', 'Winter'], PAL = ['spring', 'spring', 'summer', 'autumn', 'winter'].map(s => PALETTES[s]);
 const wide = [{ dist: 1.22, lift: .19, turn: .2, aim: -.05, shift: [-.05, -.035] }, { dist: 1.12, lift: .27, turn: .42, aim: .1, shift: [-.05, -.14] }, { dist: 1.02, lift: .33, turn: .12, aim: .12, shift: [.05, -.12] }, { dist: .94, lift: .36, turn: -.02, aim: .1, shift: [.07, -.1] }, { dist: .98, lift: .4, turn: .1, aim: .1, shift: [.05, -.1] }];
-const tall = [{ dist: 1.6, lift: .22, turn: .2, aim: -.1, shift: [0, .1] }, { dist: 1.5, lift: .3, turn: .4, aim: -.1, shift: [0, .06] }, { dist: 1.4, lift: .34, turn: .15, aim: -.1, shift: [.12, .08] }, { dist: 1.3, lift: .36, turn: 0, aim: -.1, shift: [.12, .08] }, { dist: 1.35, lift: .4, turn: .1, aim: -.1, shift: [.12, .08] }];
+const tall = [{ dist: 1.6, lift: .22, turn: .2, aim: -.1, shift: [0, -.03] }, { dist: 1.5, lift: .3, turn: .4, aim: -.1, shift: [0, -.02] }, { dist: 1.4, lift: .34, turn: .15, aim: -.1, shift: [.12, .01] }, { dist: 1.3, lift: .36, turn: 0, aim: -.1, shift: [.12, .01] }, { dist: 1.35, lift: .4, turn: .1, aim: -.1, shift: [.12, .01] }];
 const between = (a, b, k) => Object.fromEntries(Object.keys(a).map(q => [q, Array.isArray(a[q]) ? a[q].map((v, i) => v + (b[q][i] - v) * k) : a[q] + (b[q] - a[q]) * k]));
 
 export default async function (root) {
@@ -19,7 +19,7 @@ export default async function (root) {
     card(1, 'Walk the hill', ['Holdfast picks six places where your slope leans on its roots, and joins them into a loop. You look for cracks, leaning trees, wet ground and bulges.'], [go('#/hill/portland/walk', 'See a walk')]),
     card(2, 'Mark the trees', ['Paint what you might cut. Here ', out.felled, ' of Oregon forest comes down. Holdfast then finds the clumps worth leaving.'], [go('#/hill/portland/mark', 'Mark some trees')]),
     card(3, 'Plant before the rains', ['One year on, the old Douglas-fir roots have ', out.left, ' of their grip left. Seedlings go in now, because new roots need decades.'], [go('#/hill/portland/plant', 'Compare planting plans')]),
-    card(4, 'Watch the weak winters', [out.year, ' after the cut, ', out.slide, ' would probably slide in a day with 4 inches of rain. Holdfast compares the forecast with what your hill can take.'], [go('#/hill/portland/watch', 'Watch the weather')]),
+    card(4, 'Watch the weak winters', [out.year, ' after the cut, ', out.slide, ' would probably slide in a day with ', rainText(100), ' of rain. Holdfast compares the forecast with what your hill can take.'], [go('#/hill/portland/watch', 'Watch the weather')]),
   ];
   const dial = h('div', { className: 'dial', role: 'group', 'aria-label': 'Jump to a season' }, ...NAMES.map((n, k) => h('button', { type: 'button', className: `d-${n.toLowerCase()}`, text: n, onclick: () => scrollTo({ top: k * story.offsetHeight / 5.6, behavior: calm() ? 'auto' : 'smooth' }) })));
   const sticky = h('div', { className: 'story-view' }, h('h1', { className: 'giant' }, ...'HOLDFAST'.split('').map(c => h('span', { 'aria-hidden': 'true', text: c })), h('span', { className: 'sr', text: 'Holdfast' })), stage, h('div', { className: 'wayside' }, ...cards, dial)), story = h('section', { className: 'story' }, sticky);
