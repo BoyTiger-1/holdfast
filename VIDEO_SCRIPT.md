@@ -30,7 +30,9 @@ Point at the two lines on the chart, then at "Print the plan" and "Map file for 
 
 > Does it work? Oregon mapped hundreds of real landslides on foot after storms in 1996. We compared three hundred seventy-two of them with random spots nearby. The model ranks the real slide higher sixty-four percent of the time. Steepness alone gets sixty. So it can compare parts of a hill, but it doesn't replace an engineer, and the app says that.
 
-### 1:55 to 2:10, Your hills, type `46.19, -123.83`, Search, Open this hill (cut out the loading)
+### 1:55 to 2:10, Your hills, type `45.535, -122.74`, Search, Open this hill (cut out the loading)
+
+(Press "Cut the riskiest clearing" once it opens.)
 
 > It works on other hills too. It loads the ground, the trees, the houses and thirty years of rain from open data, with no account.
 

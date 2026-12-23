@@ -2,7 +2,7 @@ import { h, toast, area } from '../util.js'; import { allHills, dropHill, SAMPLE
 export const title = 'Your hills';
 export default async function (root, { query }) {
   document.body.className = 'on-hills'; const el = h('div', { className: 'pickmap' }), msg = h('p', { className: 'pick-msg', role: 'status', text: 'Click a slope on the map. Holdfast loads the square kilometre around it.' }), dig = h('button', { className: 'btn', type: 'button', text: 'Open this hill', disabled: true });
-  const input = h('input', { id: 'place', name: 'q', autocomplete: 'off', placeholder: 'Town, address, or 46.19, -123.83', value: query.get('q') || '' }), list = h('ul', { className: 'hits' });
+  const input = h('input', { id: 'place', name: 'q', autocomplete: 'off', placeholder: 'Town, address, or 45.535, -122.74', value: query.get('q') || '' }), list = h('ul', { className: 'hits' });
   const form = h('form', { className: 'find', onsubmit: e => { e.preventDefault(); search(input.value.trim()); } }, h('label', { htmlFor: 'place', text: 'Find a place' }), h('div', {}, input, h('button', { className: 'btn', type: 'submit', text: 'Search' })));
   const saved = h('ul', { className: 'cards' });
   root.append(h('section', { className: 'choose' }, el, h('div', { className: 'choose-side' }, h('h1', { text: 'Pick a hillside' }), form, list, msg, dig, h('div', { className: 'gets' }, h('h2', { text: 'What gets loaded' }), h('ul', {}, ...['Height of the ground, every 5 metres', 'Tree cover', 'Houses and roads', 'Thirty years of daily rain'].map(x => h('li', { text: x }))), h('p', { text: 'All from open data. The hill and your cuts stay in this browser.' })))), h('section', { className: 'shelf under' }, h('h2', { className: 'shelf-h' }), saved, foot()));
