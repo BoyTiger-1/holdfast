@@ -1,0 +1,5 @@
+node_modules/
+research/venv/
+research/raw/
+research/papers/
+.DS_Store
