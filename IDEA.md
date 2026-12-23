@@ -17,6 +17,7 @@ The searches found no browser tool and no Devpost project that puts these togeth
 1. Time. Hazard maps show one moment. Roots rot over several years while new ones grow in, so the weakest year comes long after the saw.
 2. A decision. The answer is a set of tree clumps to keep, with the sliding each one prevents, compared with thinning evenly.
 3. Any hillside, with no GIS software, account or upload.
+4. The rest of the job: a walk, numbered ribbons, planting and a forecast check in one place, saved with the hill.
 
 This was a web search, not a full patent or literature review. The physics is published work, credited in the README. The combination and the solver that makes it fast enough to paint with are new to this project.
 

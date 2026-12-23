@@ -2,21 +2,33 @@
 
 A tree's roots go on gripping the soil after the tree is cut. Then they rot. The slope is weakest several years later, when most people have stopped thinking about it.
 
-Holdfast shows which trees are holding a hill up before anyone cuts them. Open a square kilometre, paint the trees you want to remove, and drag through 40 years. Then ask which ones should stay.
+Holdfast is a field guide to one wooded slope. It follows the slope through a year: walk it in spring, mark which trees go and which stay in summer, plant in autumn, watch the rain in winter.
 
-![A hillside six years after a cut, with weak ground in red](docs/home.png)
+![The Holdfast front page: a wooded ridge with its roots showing](docs/home.png)
 
 ## Try it
 
 See [RUN.md](RUN.md). One command, no build, no account and no API key.
 
-1. On the home page, press "Cut these trees" and drag the year.
-2. Open West Hills, Portland, press "Cut the riskiest clearing", then "Which trees should stay?"
-3. Search for a slope you know. It loads from open map data in the browser.
+1. On the front page, press "Try an example", answer or skip the three questions, then press "Walk the hill".
+2. Open Mark, press "Cut the riskiest clearing", then "Which trees should stay?"
+3. Press "Keep 7 clumps and number them" and follow the ribbons.
+4. Open All hills and search for a slope you know. It loads from open map data in the browser.
 
-Hills are saved in your browser. You can bring in a boundary as GeoJSON, print the plan, export it for a GPS app, or send a link that rebuilds the same hill and cut.
+## What it does
 
-![The keep plan, with the clumps worth leaving in green](docs/plan.png)
+- **Any hill.** Opens a square kilometre with its ground, trees, houses, roads and 30 years of rain.
+- **Walk.** Picks six stops, joins them into a loop, and keeps your warning signs, notes and photos.
+- **Mark.** Paint a cut on the 3D hill, drag through 40 years, and see where slides would run.
+- **Keep.** Finds the clumps whose roots do the most, next to thinning the same number evenly.
+- **Ribbons.** Numbers the clumps and points the way to the next one. Exports GPX, GeoJSON or a list.
+- **Plant.** Compares planting now, planting later and leaving brush, then counts seedlings.
+- **Watch.** Pour a day of rain on the hill, compare the 7 day forecast, add yearly checks to a calendar, log storms.
+- **Hill guide.** Two printed sides for the crew and the neighbours, or a link that rebuilds the hill and cut.
+
+Everything is saved in your browser, with a backup file to move it. Links leave out your notes and photos.
+
+![The clumps worth keeping on the Portland example, numbered as ribbons](docs/keep.png)
 
 On the Portland example, keeping 14% of the marked trees prevents 54% of the sliding the cut would add. Leaving the same number spread evenly prevents 21%. Those are model results for a 100 mm day in the weakest year, not observations.
 
@@ -30,7 +42,9 @@ Running 512 soils over 57,600 cells for every brush stroke would be slow. Instea
 
 Old roots fade along published curves for six kinds of conifer while brush and replanted trees grow in. The keep plan works through 20 m clumps, each time keeping the one that prevents the most sliding per tree.
 
-![Root strength over time](docs/roots.png)
+The walk stops come from the same model: ground that leans hardest on its roots, ground above buildings, and places where water gathers. The warning signs come from the US Geological Survey. The winter page works out the smallest daily rain at which a cut becomes clearly weaker than forest, and holds the forecast up against it.
+
+![Three planting plans compared on the Portland example](docs/plant.png)
 
 ## Does it match real slides?
 
@@ -46,27 +60,31 @@ It beat steepness in three study areas and tied in Mapleton. Ground marked likel
 
 The timing was checked against the same survey's counts by stand age. For the first nine years the model lands inside the survey's wide range. After that it is too gloomy: most real stands aged 10 to 100 slid less than it expects. The surveyors also found the age differences were not statistically significant.
 
-![Model and mapped slides on one square kilometre](docs/evidence.png)
+![Model and mapped slides on one square kilometre](docs/proof.png)
 
 ## What it cannot do
 
+- Nobody has used it on a real job yet, and no engineer has reviewed it.
 - It has not seen your soil, drainage, walls or bedrock.
 - It covers shallow soil slides. Deep ones, like Oso in 2014, start below the roots.
 - The decay curves are for conifers only.
 - Terrain detail is about 10 m in the US and 30 m in much of the world.
 - Regrowth reaching 90% in 26 years is an assumption from published modelling, not a measurement of your trees.
 - Rain records come from ERA5, which tends to understate the most extreme days.
+- The rain page knows one day of steady rain. It is not a landslide warning.
+- Walks join the stops with straight lines. They do not know about fences, cliffs or private land.
+- Seedling counts assume a square grid at the spacing you choose.
 - New hills depend on free public servers. If houses fail to load, the page says so and offers a retry.
 
 It is a screening tool. If a slope is moving, or a house depends on it, call a geotechnical engineer.
 
 ## Tests
 
-`npm test` runs 23 unit tests, including the slope equation against known answers, the table against direct counting, and the keep plan against every possible three-clump choice on a small cut. `tests/e2e.mjs` uses the app in a real browser, and `tests/sweep.mjs` checks every page at three widths.
+`npm test` runs 39 unit tests, including the slope equation against known answers, the table against direct counting, and the keep plan against every possible three-clump choice on a small cut. `tests/e2e.mjs` takes one hill through its whole year in a real browser, with 58 checks. `tests/tour.mjs` photographs 21 screens at three sizes and looks for script errors, overflow and overlapping text.
 
 ## Layout
 
-`app/core` is the model, with no browser code. `app/js` is the interface. `app/data` holds the three example hills. `research` has the validation and the scripts that made the examples.
+`app/core` is the model, with no browser code. `app/js` is the interface. `app/data` holds the three example hills. [docs/PRODUCT.md](docs/PRODUCT.md) says who it is for, [docs/BUSINESS.md](docs/BUSINESS.md) how it could pay its way, and [docs/FIRST_RUN.md](docs/FIRST_RUN.md) what a first visit is like. `research` has the validation and the scripts that made the examples.
 
 ## Data and licences
 
@@ -76,11 +94,11 @@ It is a screening tool. If a slope is moving, or a house depends on it, call a g
 | [NLCD tree canopy 2021](https://www.mrlc.gov/data/type/tree-canopy), USDA Forest Service and MRLC | US tree cover | US federal data |
 | Sentinel-2 10 m land cover, Impact Observatory, Microsoft and Esri | Tree cover elsewhere, and in the US if NLCD is down | Data CC BY 4.0, map service under Esri's terms |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, through Overpass and Nominatim | Houses, roads, search, base map | ODbL |
-| [Open-Meteo](https://open-meteo.com/), ERA5 from Copernicus | Daily rain, 1991 to 2020 | CC BY 4.0, free API for non-commercial use |
+| [Open-Meteo](https://open-meteo.com/), ERA5 from Copernicus | Daily rain, 1991 to 2020, and the 7 day forecast | CC BY 4.0, free API for non-commercial use |
 | USGS The National Map | US aerial photos | Public domain |
 | [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX, modified Copernicus data | Photos elsewhere | CC BY 4.0 |
 | [SLIDO 4.6](https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer), Oregon DOGAMI | 1996 slide locations | Public state data, credited |
-| three.js, Leaflet, National Park typeface | 3D, map, type | MIT, BSD-2-Clause, OFL 1.1 |
+| three.js, Leaflet, National Park and Alegreya typefaces | 3D, map, type | MIT, BSD-2-Clause, OFL 1.1 |
 
 The code is MIT licensed.
 
@@ -92,4 +110,5 @@ The code is MIT licensed.
 - Pollen and Simon 2005, and Cronkite-Ratcliff and others 2022, [why older root models overstate strength](https://doi.org/10.3390/geohazards3030022)
 - Lorente and others 2003, [how far hillslope flows run](https://nhess.copernicus.org/articles/3/683/2003/nhess-3-683-2003.pdf)
 - Robison and others 1999, [Storm Impacts and Landslides of 1996](https://people.wou.edu/~taylors/g407/robison_etal_1999.pdf)
+- US Geological Survey, [signs that can come before a landslide](https://www.usgs.gov/programs/landslide-hazards/what-are-signs-landslide-development-what-do-i-do-if-a-landslide-occurs)
 - Froude and Petley 2018, global fatal landslide occurrence from 2004 to 2016
