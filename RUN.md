@@ -17,7 +17,7 @@ Serve the `app/` folder from any static host. All paths are relative and routes 
 ```sh
 npm install
 npm test                          # 43 unit tests, no browser or network
-node tests/e2e.mjs                # 62 checks in a real browser (server and internet needed)
+node tests/e2e.mjs                # 63 checks in a real browser (server and internet needed)
 OFFLINE=1 node tests/e2e.mjs      # the same without opening a brand new place
 node tests/tour.mjs shots         # 22 screens at 3 sizes: script errors, overflow, small text, overlapping text
 WIDE=1 node tests/tour.mjs shots  # adds 1920x1080

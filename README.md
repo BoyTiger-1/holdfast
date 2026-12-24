@@ -22,7 +22,7 @@ See [RUN.md](RUN.md). One command, no build, no account and no API key.
 - **Walk.** Picks six stops, joins them into a loop, and keeps your warning signs, notes and photos.
 - **Mark.** Paint a cut on the 3D hill, drag through 40 years, and see where slides would run.
 - **Keep.** Finds the clumps whose roots do the most, next to thinning the same number evenly.
-- **Pick your own.** A game on the same cut: tap the clumps you would keep within the same budget, or try a rule of thumb (steepest, wettest or biggest first). Then the model's pick and even thinning are scored with the same ruler, and the page shows how steep and wet each choice's ground is.
+- **Pick your own.** A game on the same cut: tap the clumps you would keep within the same budget, or try a rule of thumb (steepest, wettest or biggest first). Then the model's pick and even thinning are scored with the same ruler, and the page shows how steep and wet each choice's ground is. A water layer shades the ground that more of the slope drains through.
 - **Ribbons.** Numbers the clumps and points the way to the next one. Exports GPX, GeoJSON or a list.
 - **Plant.** Compares planting now, planting later and leaving brush, then counts seedlings.
 - **Watch.** Pour a day of rain on the hill, compare the 7 day forecast, add yearly checks to a calendar, log storms.
@@ -82,7 +82,7 @@ It is a screening tool. If a slope is moving, or a house depends on it, call a g
 
 ## Tests
 
-`npm test` runs 43 unit tests, including the slope equation against known answers, the table against direct counting, and the keep plan against every possible three-clump choice on a small cut, and the game's scoring against the plan's own numbers. `tests/e2e.mjs` takes one hill through its whole year in a real browser, with 62 checks. `tests/tour.mjs` photographs 22 screens at three sizes and looks for script errors, overflow and overlapping text.
+`npm test` runs 43 unit tests, including the slope equation against known answers, the table against direct counting, and the keep plan against every possible three-clump choice on a small cut, and the game's scoring against the plan's own numbers. `tests/e2e.mjs` takes one hill through its whole year in a real browser, with 63 checks. `tests/tour.mjs` photographs 22 screens at three sizes and looks for script errors, overflow and overlapping text.
 
 ## Layout
 

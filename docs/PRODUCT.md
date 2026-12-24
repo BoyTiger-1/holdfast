@@ -23,6 +23,7 @@ Assumed too, and written down so it can be corrected:
 | Spring | Know where to look, and what for | Picks six stops, joins them in a loop, and gives a notebook for warning signs, notes and photos |
 | Summer | Decide what to cut | Paint the cut on a 3D hill, drag through 40 years, see where slides would run |
 | Summer | Decide what stays | Picks the clumps that prevent the most sliding and compares them with thinning evenly |
+| Summer | Trust the pick, or teach it to a neighbour or class | A game: pick your own clumps or a rule of thumb within the same budget, then see the plan's score and why, with a layer showing where water gathers |
 | Summer | Tell the crew | Numbers each clump, points to the next ribbon by compass or phone position, exports GPX, GeoJSON or a list |
 | Autumn | Replant | Compares planting now, planting later and leaving brush, then counts seedlings |
 | Winter | Remember the slope when it matters | Compares the 7 day forecast with what the hill can take this year, adds yearly checks to a calendar, keeps a storm log |

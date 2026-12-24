@@ -30,7 +30,7 @@ Press "Which trees should stay?" Drag "Trees to keep" down to 0, then up to 14%.
 
 ### 1:30 to 1:43, your turn
 
-Press "Pick your own and compare". Press "Steepest ground first", then "Show the model's pick". Point at the three bars.
+Press "Pick your own and compare". Press "Steepest ground first", then "Show the model's pick". Point at the three bars, then press "Show where water gathers".
 
 > You can try it yourself. Keep the steepest ground first and you prevent thirty-five percent. The model's clumps prevent forty-eight, with the same trees. Its clumps collect much more water from the slope above.
 

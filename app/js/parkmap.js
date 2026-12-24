@@ -69,8 +69,8 @@ export function mapView(host, L, { season = 'summer', frame = 'all', label = 'Ma
   }
   // Risk, cut ground and slide paths go on a small sheet that is stretched over the print.
   function inkOver() {
-    const { risk, reach, keep } = last, c = over.getContext('2d'), im = c.createImageData(n, n), d = im.data, t = [0, 0, 0];
-    for (let i = 0; i < n * n; i++) { const o = i * 4; let a = 0; t[0] = t[1] = t[2] = 0; if (hill.cut[i] && hill.canopy[i] > .05 && !keep?.has(i)) { t[0] = pal.felled[0]; t[1] = pal.felled[1]; t[2] = pal.felled[2]; a = .78; } if (reach?.[i]) { t[0] = 104; t[1] = 34; t[2] = 34; a = .82; } if (risk && risk[i] >= .1) { riskOver(risk[i], t[0], t[1], t[2], t, 0, 1.04); a = Math.max(a, Math.min(.92, (risk[i] - .1) * 3)); if (risk[i] < .35 && !hill.cut[i]) { t[0] = 236; t[1] = 120; t[2] = 84; } } d[o] = t[0]; d[o + 1] = t[1]; d[o + 2] = t[2]; d[o + 3] = a * 255; }
+    const { risk, reach, keep, water } = last, c = over.getContext('2d'), im = c.createImageData(n, n), d = im.data, t = [0, 0, 0];
+    for (let i = 0; i < n * n; i++) { const o = i * 4; let a = 0; t[0] = t[1] = t[2] = 0; if (hill.cut[i] && hill.canopy[i] > .05 && !keep?.has(i)) { t[0] = pal.felled[0]; t[1] = pal.felled[1]; t[2] = pal.felled[2]; a = .78; } if (water && water[i] >= .25) { const w = Math.min(1, Math.floor(water[i] * 4) / 4); t[0] = 168 - 140 * w; t[1] = 206 - 130 * w; t[2] = 240 - 60 * w; a = .45 + .45 * w; } if (reach?.[i]) { t[0] = 104; t[1] = 34; t[2] = 34; a = .82; } if (risk && risk[i] >= .1) { riskOver(risk[i], t[0], t[1], t[2], t, 0, 1.04); a = Math.max(a, Math.min(.92, (risk[i] - .1) * 3)); if (risk[i] < .35 && !hill.cut[i]) { t[0] = 236; t[1] = 120; t[2] = 84; } } d[o] = t[0]; d[o + 1] = t[1]; d[o + 2] = t[2]; d[o + 3] = a * 255; }
     c.putImageData(im, 0, 0);
   }
   const ro = new ResizeObserver(paint); ro.observe(host); inkOver();
