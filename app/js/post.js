@@ -19,6 +19,6 @@ export function buildPost(onunits) {
     h('nav', { className: 'planks', 'aria-label': 'Holdfast' }, ...links, unit), h('nav', { className: 'boards', 'aria-label': 'This hill, season by season' }, hillA, ...boards));
 }
 export function pointPost(path) {
-  const m = path.match(/^\/hill\/([\w-]+)(?:\/(\w+))?/), id = m ? m[1] : current.id, page = m ? ({ keep: 'mark', crew: 'mark', plan: 'mark' }[m[2]] || m[2] || 'map') : ''; const set = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const m = path.match(/^\/hill\/([\w-]+)(?:\/(\w+))?/), id = m ? m[1] : current.id, page = m ? ({ keep: 'mark', crew: 'mark', plan: 'mark', guess: 'mark' }[m[2]] || m[2] || 'map') : ''; const set = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   hillA.href = `#/hill/${id}`; set(hillA, page === 'map'); boards.forEach(b => { b.href = `#/hill/${id}/${b.dataset.page}`; set(b, page === b.dataset.page); }); links.forEach(a => set(a, a.getAttribute('href') === '#' + path));
 }

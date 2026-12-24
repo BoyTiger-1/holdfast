@@ -15,6 +15,7 @@ Holdfast is a field guide to one wooded slope. Open any square kilometre and it 
 - **Spring, walk.** It picks six stops where the slope leans on its roots, where water gathers or where a building sits below, and joins them in a loop. You tick warning signs and add notes and photos. If you find new cracks, that warning stays with you.
 - **Summer, mark.** Paint the trees you want to cut on a 3D hill and drag through 40 years. Old roots fade, new ones grow in, and ground that would probably slide in heavy rain turns red.
 - **Which trees should stay?** Holdfast finds the clumps whose roots do the most. On our Portland example, keeping 14% of the marked trees prevents 54% of the sliding the cut would add. The same number spread evenly prevents 21%. These are model results.
+- **Pick your own.** A small game for learning what the model sees. Tap the clumps you would keep, within the same budget, or try a rule of thumb. Then the model's pick and even thinning are scored the same way. On the Portland example, keeping the steepest ground first prevents 35% of the added sliding, the model's clumps 48% and even thinning 21%, for the same 14% of trees. The page then shows why: both picks sit on 30° ground, but the model's collect water from nearly three times as much slope above.
 - **Ribbons.** Each clump gets a number. A compass points the crew from one to the next, and the list goes to a GPS app.
 - **Autumn, plant.** Compare planting now, planting later and leaving brush, then count the seedlings.
 - **Winter, watch.** Pour a day of rain on the hill, check the 7 day forecast against what this cut can take this year, put yearly checks in your calendar, and log storms.
@@ -45,7 +46,7 @@ Percentages can also mislead. An early version would announce that a plan "preve
 
 We tested it against 372 real landslides that Oregon's forestry department mapped on foot after the 1996 storms, and put the result in the app. Given one slide and one random spot nearby, Holdfast ranks the slide higher 64% of the time. Steepness alone gets 60%, and a coin gets 50%. That is a modest win, and we say so. Nothing was tuned to those slides.
 
-The keep plan is tested too. On a small cut, it lands within 3% of the best answer found by trying every combination of three clumps.
+The game uses the same scoring as the plan, and a unit test checks that scoring the plan's own clumps gives back the plan's number. The keep plan is tested too. On a small cut, it lands within 3% of the best answer found by trying every combination of three clumps.
 
 ## What we learned
 

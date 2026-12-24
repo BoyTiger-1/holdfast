@@ -32,7 +32,7 @@ export function planKeep(hill, opt, rain, { size = 4, maxShare = 0.6 } = {}) {
     for (const d of [-1001, -1000, -999, -1, 1, 999, 1000, 1001]) { const c = near.get(best.id + d); if (c && open.has(c)) c.gain = gain(c); }
     steps.push({ share: kept / total, avoided: added > 0 ? (after - left) / added : 0 });
   }
-  return { year: t, before, after, added, trees: total, steps, order, cell2: hill.cell ** 2 };
+  return { year: t, before, after, added, trees: total, steps, order, clumps: list, cell2: hill.cell ** 2 };
 }
 
 // Same number of trees, but left evenly spread across the cut: the usual thinning.
@@ -46,3 +46,17 @@ export function evenThin(hill, opt, rain, share) {
 }
 export const atShare = (steps, share) => { let k = 0; while (k < steps.length - 1 && steps[k + 1].share <= share) k++; return k; };
 export const shareFor = (steps, avoided) => steps.find(s => s.avoided >= avoided) || null;
+
+// Any hand-picked set of clumps, scored the same way: the share of the added sliding it prevents in the weakest year.
+// Used by the "pick your own" game, so a person's choice and the plan's are measured with one ruler.
+export function scoreKeep(hill, opt, rain, year, clumps) {
+  const sum = t => hill.summary(hill.risk(t, opt, rain)).expected, none = sum(-1), full = sum(year), saved = [];
+  for (const c of clumps) for (const i of c.cells) { saved.push(i); hill.cut[i] = 0; }
+  hill.changed(); const v = sum(year); for (const i of saved) hill.cut[i] = 1; hill.changed();
+  return { avoided: full > none ? Math.max(0, (full - v) / (full - none)) : 0, trees: clumps.reduce((s, c) => s + c.trees, 0) };
+}
+// What the ground under a set of clumps is like: mean slope in degrees and mean uphill area draining through, in m² per metre of contour.
+export function groundOf(hill, clumps) {
+  let th = 0, a = 0, k = 0; for (const c of clumps) for (const i of c.cells) { th += hill.theta[i]; a += hill.area[i]; k++; }
+  return k ? { slope: th / k * 180 / Math.PI, drain: a / k } : null;
+}

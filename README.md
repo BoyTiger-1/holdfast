@@ -12,8 +12,9 @@ See [RUN.md](RUN.md). One command, no build, no account and no API key.
 
 1. On the front page, press "Try an example", answer or skip the three questions, then press "Walk the hill".
 2. Open Mark, press "Cut the riskiest clearing", then "Which trees should stay?"
-3. Press "Keep 7 clumps and number them" and follow the ribbons.
-4. Open All hills and search for a slope you know. It loads from open map data in the browser.
+3. Press "Pick your own and compare", tap a few clumps or try "Steepest ground first", then "Show the model's pick". Press "Back to the plan".
+4. Press "Keep 7 clumps and number them" and follow the ribbons.
+5. Open All hills and search for a slope you know. It loads from open map data in the browser.
 
 ## What it does
 
@@ -21,6 +22,7 @@ See [RUN.md](RUN.md). One command, no build, no account and no API key.
 - **Walk.** Picks six stops, joins them into a loop, and keeps your warning signs, notes and photos.
 - **Mark.** Paint a cut on the 3D hill, drag through 40 years, and see where slides would run.
 - **Keep.** Finds the clumps whose roots do the most, next to thinning the same number evenly.
+- **Pick your own.** A game on the same cut: tap the clumps you would keep within the same budget, or try a rule of thumb (steepest, wettest or biggest first). Then the model's pick and even thinning are scored with the same ruler, and the page shows how steep and wet each choice's ground is.
 - **Ribbons.** Numbers the clumps and points the way to the next one. Exports GPX, GeoJSON or a list.
 - **Plant.** Compares planting now, planting later and leaving brush, then counts seedlings.
 - **Watch.** Pour a day of rain on the hill, compare the 7 day forecast, add yearly checks to a calendar, log storms.
@@ -80,7 +82,7 @@ It is a screening tool. If a slope is moving, or a house depends on it, call a g
 
 ## Tests
 
-`npm test` runs 39 unit tests, including the slope equation against known answers, the table against direct counting, and the keep plan against every possible three-clump choice on a small cut. `tests/e2e.mjs` takes one hill through its whole year in a real browser, with 58 checks. `tests/tour.mjs` photographs 21 screens at three sizes and looks for script errors, overflow and overlapping text.
+`npm test` runs 43 unit tests, including the slope equation against known answers, the table against direct counting, and the keep plan against every possible three-clump choice on a small cut, and the game's scoring against the plan's own numbers. `tests/e2e.mjs` takes one hill through its whole year in a real browser, with 62 checks. `tests/tour.mjs` photographs 22 screens at three sizes and looks for script errors, overflow and overlapping text.
 
 ## Layout
 

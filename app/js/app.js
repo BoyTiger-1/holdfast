@@ -3,7 +3,7 @@ const on = (page, season) => [() => import(`./views/${page}.js`), season];
 const routes = [
   [/^\/?$/, ...on('home', 'spring')], [/^\/hills$/, ...on('hills', 'summer')], [/^\/open$/, ...on('open', 'summer')],
   [/^\/hill\/([\w-]+)$/, ...on('hill', 'summer')], [/^\/hill\/([\w-]+)\/walk$/, ...on('walk', 'spring')], [/^\/hill\/([\w-]+)\/mark$/, ...on('mark', 'summer')], [/^\/hill\/([\w-]+)\/(?:keep|plan)$/, ...on('keep', 'summer')],
-  [/^\/hill\/([\w-]+)\/crew$/, ...on('crew', 'summer')], [/^\/hill\/([\w-]+)\/plant$/, ...on('plant', 'autumn')], [/^\/hill\/([\w-]+)\/watch$/, ...on('watch', 'winter')], [/^\/hill\/([\w-]+)\/guide$/, ...on('guide', 'spring')],
+  [/^\/hill\/([\w-]+)\/crew$/, ...on('crew', 'summer')], [/^\/hill\/([\w-]+)\/guess$/, ...on('guess', 'summer')], [/^\/hill\/([\w-]+)\/plant$/, ...on('plant', 'autumn')], [/^\/hill\/([\w-]+)\/watch$/, ...on('watch', 'winter')], [/^\/hill\/([\w-]+)\/guide$/, ...on('guide', 'spring')],
   [/^\/(?:trees|roots)$/, ...on('trees', 'autumn')], [/^\/(?:proof|evidence)$/, ...on('proof', 'winter')],
 ];
 const main = document.getElementById('main'); let cleanup = null, turn = 0;

@@ -1,4 +1,4 @@
-# Demo video, about 2:40
+# Demo video, about 2:55
 
 Record the browser at 1440x900 in a fresh private window, so nothing is saved from before. The lowest plank on the signpost should say "Feet". Everything uses the built-in Portland example. Only the forecast and the last clip need the internet.
 
@@ -28,37 +28,45 @@ Press "Which trees should stay?" Drag "Trees to keep" down to 0, then up to 14%.
 
 > So which trees should stay? Keep these clumps, fourteen percent of the marked trees, and the model says you prevent fifty-four percent of the added sliding. Spread the same number evenly and you only prevent twenty-one.
 
-### 1:30 to 1:45, Ribbons
+### 1:30 to 1:43, your turn
+
+Press "Pick your own and compare". Press "Steepest ground first", then "Show the model's pick". Point at the three bars.
+
+> You can try it yourself. Keep the steepest ground first and you prevent thirty-five percent. The model's clumps prevent forty-eight, with the same trees. Its clumps collect much more water from the slope above.
+
+Press "Back to the plan".
+
+### 1:43 to 1:58, Ribbons
 
 Press "Keep 7 clumps and number them". Press the big "Ribbon ... is tied" button twice, so the compass moves on. It starts with ribbon 4, the lowest clump on the slope.
 
 > Every clump gets a numbered ribbon. The compass takes the crew from one to the next, or they can load the list into a GPS app.
 
-### 1:45 to 1:57, Plant
+### 1:58 to 2:10, Plant
 
 Press Plant on the signpost. Click "Leave it to brush", then "Plant the first winter".
 
 > In autumn, you compare planting plans. Planting the first winter means twenty-six fewer weak years than leaving it to brush.
 
-### 1:57 to 2:12, Watch
+### 2:10 to 2:25, Watch
 
 Press Watch. Drag the rain gauge up and down once, then point at "The next seven days".
 
 > In winter, you pour rain on the hill to see what it can take, then check the real forecast against it. It also puts yearly checks in your calendar.
 
-### 2:12 to 2:19, the guide
+### 2:25 to 2:32, the guide
 
 Press Map, then "Print the hill guide". Scroll down the page.
 
 > It all prints as one guide for the crew and the neighbours.
 
-### 2:19 to 2:36, Proof
+### 2:32 to 2:49, Proof
 
 Press Proof, then "Drop in the real slides". Point at the 50, 60 and 64.
 
 > Does it work? We tested it on three hundred seventy-two real landslides. It ranks the slide above a random spot sixty-four percent of the time. Steepness alone gets sixty. It helps you compare parts of a hill. It does not replace an engineer.
 
-### 2:36 to 2:42, front page
+### 2:49 to 2:55, front page
 
 Press the Holdfast sign.
 
@@ -66,6 +74,6 @@ Press the Holdfast sign.
 
 ## Check before recording
 
-- The numbers on screen should match the script: 14%, 54%, 21%, 7 clumps, 26 fewer weak years. Leave the forest age on "Second growth", because other answers change them.
+- The numbers on screen should match the script: 14%, 54%, 21%, 35% and 48% in the game, 7 clumps, 26 fewer weak years. Leave the forest age on "Second growth", because other answers change them.
 - If the forecast does not load, press "Try again", or leave out that sentence.
 - For a spare clip, open All hills, type `45.535, -122.74`, then press Search and Open this hill. It loads a new place from live data.
