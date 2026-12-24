@@ -20,8 +20,20 @@ export default async function (root, { args: [id] }) {
   map.canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   map.canvas.addEventListener('click', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const [x, y] = map.cellAt(e.clientX, e.clientY); if (x < 0 || y < 0 || x >= hill.n || y >= hill.n) return;
-    const c = byId.get(((y / 4) | 0) * 1000 + ((x / 4) | 0)); if (!c) { toast('Tap inside the cut, where the trees are marked to go.'); return; }
-    if (mine.has(c.id)) mine.delete(c.id); else if (used() + c.trees > budget * 1.0001) { toast('That is over the budget. Tap a kept clump to free it first.'); return; } else mine.add(c.id); draw();
+    const c = byId.get(((y / 4) | 0) * 1000 + ((x / 4) | 0)); if (!c) { toast('Tap inside the cut, where the trees are marked to go.'); return; } flip(c);
+  });
+  function flip(c) { if (mine.has(c.id)) mine.delete(c.id); else if (used() + c.trees > budget * 1.0001) { toast('That is over the budget. Free a kept clump first.'); return false; } else mine.add(c.id); draw(); return true; }
+  // Keyboard: arrows move a frame between clumps, Enter or Space keeps or frees the one inside it.
+  const mid = c => ({ x: c.cells.reduce((s, i) => s + i % hill.n + .5, 0) / c.cells.length, y: c.cells.reduce((s, i) => s + ((i / hill.n) | 0) + .5, 0) / c.cells.length }), centre = new Map(plan.clumps.map(c => [c.id, mid(c)]));
+  let at = plan.clumps.length ? [...plan.clumps].sort((a, b) => centre.get(a.id).y - centre.get(b.id).y || centre.get(a.id).x - centre.get(b.id).x)[0] : null; const spot = { ...(at ? centre.get(at.id) : { x: 0, y: 0 }) }, frame = map.pin(spot, h('span', { className: 'clump-frame', 'aria-hidden': 'true' })), said = h('p', { className: 'sr', 'aria-live': 'polite' }); mapEl.append(said);
+  const say = () => { if (!at) return; const g = groundOf(hill, [at]); said.textContent = `Clump ${mine.has(at.id) ? 'kept' : 'not kept'}, on ${Math.round(g.slope)}° ground. ${pct(used() / plan.trees)} of the trees kept.`; };
+  Object.assign(map.canvas, { tabIndex: 0 }); map.canvas.setAttribute('aria-label', 'The planned cut from above. Tap a patch of cut trees to keep that clump, or use the arrow keys to move between clumps and Enter to keep one.');
+  map.canvas.addEventListener('focus', () => { frame.classList.add('on'); say(); }); map.canvas.addEventListener('blur', () => frame.classList.remove('on'));
+  map.canvas.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if ((e.key === 'Enter' || e.key === ' ') && at) { e.preventDefault(); flip(at); say(); return; } if (!d || !at) return; e.preventDefault();
+    const a = centre.get(at.id); let best = null, bs = Infinity; for (const c of plan.clumps) { const b = centre.get(c.id), dx = b.x - a.x, dy = b.y - a.y, along = dx * d[0] + dy * d[1]; if (along <= .5) continue; const sc = along + 2.5 * Math.abs(dx * d[1] - dy * d[0]); if (sc < bs) { bs = sc; best = c; } }
+    if (best) { at = best; Object.assign(spot, centre.get(at.id)); map.draw({}); say(); }
   });
   const used = () => [...mine].reduce((s, q) => s + byId.get(q).trees, 0), pins = [];
   function draw() {
